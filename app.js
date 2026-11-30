@@ -6065,16 +6065,44 @@ window.addEventListener('load', resetInitialScrollPositions);
       const clone = overlaySvg.cloneNode(true);
       const width = Math.max(1, mapCanvas.width);
       const height = Math.max(1, mapCanvas.height);
+      
+      // Extract the original SVG's transform to preserve overlay alignment
+      const originalTransform = overlaySvg.getAttribute('transform') || overlaySvg.style.transform || '';
+      
       clone.setAttribute('width', String(width));
       clone.setAttribute('height', String(height));
       clone.setAttribute('viewBox', `0 0 ${width} ${height}`);
       clone.setAttribute('preserveAspectRatio', 'none');
-      clone.style.transform = 'none';
       clone.style.position = 'absolute';
       clone.style.left = '0';
       clone.style.top = '0';
       clone.style.background = 'transparent';
-      const serialized = new XMLSerializer().serializeToString(clone);
+      
+      // Apply a wrapper group with the transform to preserve overlay positioning
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const wrapper = document.createElementNS(svgNS, 'svg');
+      wrapper.setAttribute('width', String(width));
+      wrapper.setAttribute('height', String(height));
+      wrapper.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      wrapper.setAttribute('preserveAspectRatio', 'none');
+      wrapper.setAttribute('xmlns', svgNS);
+      wrapper.style.position = 'absolute';
+      wrapper.style.left = '0';
+      wrapper.style.top = '0';
+      wrapper.style.background = 'transparent';
+      
+      const group = document.createElementNS(svgNS, 'g');
+      if (originalTransform) {
+        group.setAttribute('transform', originalTransform);
+      }
+      
+      // Move all children from clone to group
+      while (clone.firstChild) {
+        group.appendChild(clone.firstChild);
+      }
+      wrapper.appendChild(group);
+      
+      const serialized = new XMLSerializer().serializeToString(wrapper);
       const image = new Image();
       image.onload = () => {
         const overlayCanvas = document.createElement('canvas');
