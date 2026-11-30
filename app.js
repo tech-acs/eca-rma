@@ -6057,7 +6057,8 @@ window.addEventListener('load', resetInitialScrollPositions);
       }
 
       const overlaySvg = mapEl.querySelector('.leaflet-overlay-pane svg');
-      if (!overlaySvg) {
+      const overlayPane = mapEl.querySelector('.leaflet-overlay-pane');
+      if (!overlaySvg || !overlayPane) {
         finalize(null, mapCanvas);
         return;
       }
@@ -6066,8 +6067,13 @@ window.addEventListener('load', resetInitialScrollPositions);
       const width = Math.max(1, mapCanvas.width);
       const height = Math.max(1, mapCanvas.height);
       
-      // Extract the original SVG's transform to preserve overlay alignment
-      const originalTransform = overlaySvg.getAttribute('transform') || overlaySvg.style.transform || '';
+      // Extract computed transform from the overlay pane to get actual positioning
+      const computedStyle = window.getComputedStyle(overlayPane);
+      const paneTransformMatrix = computedStyle.transform || '';
+      const svgTransform = overlaySvg.getAttribute('transform') || '';
+      
+      // Use computed pane transform if available, otherwise fall back to SVG transform
+      const combinedTransform = paneTransformMatrix !== 'none' ? paneTransformMatrix : svgTransform;
       
       clone.setAttribute('width', String(width));
       clone.setAttribute('height', String(height));
@@ -6092,8 +6098,8 @@ window.addEventListener('load', resetInitialScrollPositions);
       wrapper.style.background = 'transparent';
       
       const group = document.createElementNS(svgNS, 'g');
-      if (originalTransform) {
-        group.setAttribute('transform', originalTransform);
+      if (combinedTransform) {
+        group.setAttribute('transform', combinedTransform);
       }
       
       // Move all children from clone to group
