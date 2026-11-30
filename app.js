@@ -6063,62 +6063,36 @@ window.addEventListener('load', resetInitialScrollPositions);
         return;
       }
 
+      // Leaflet's SVG renderer is padded and offset inside the pane, so position it
+      // using its real on-screen rect relative to the map container.
+      const mapRect = mapEl.getBoundingClientRect();
+      const svgRect = overlaySvg.getBoundingClientRect();
+      const scaleX = mapRect.width > 0 ? mapCanvas.width / mapRect.width : 1;
+      const scaleY = mapRect.height > 0 ? mapCanvas.height / mapRect.height : 1;
+      const drawX = (svgRect.left - mapRect.left) * scaleX;
+      const drawY = (svgRect.top - mapRect.top) * scaleY;
+      const drawW = Math.max(1, svgRect.width * scaleX);
+      const drawH = Math.max(1, svgRect.height * scaleY);
+
       const clone = overlaySvg.cloneNode(true);
-      const width = Math.max(1, mapCanvas.width);
-      const height = Math.max(1, mapCanvas.height);
-      
-      // Extract computed transform from the overlay pane to get actual positioning
-      const computedStyle = window.getComputedStyle(overlayPane);
-      const paneTransformMatrix = computedStyle.transform || '';
-      const svgTransform = overlaySvg.getAttribute('transform') || '';
-      
-      // Use computed pane transform if available, otherwise fall back to SVG transform
-      const combinedTransform = paneTransformMatrix !== 'none' ? paneTransformMatrix : svgTransform;
-      
-      clone.setAttribute('width', String(width));
-      clone.setAttribute('height', String(height));
-      clone.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      clone.setAttribute('preserveAspectRatio', 'none');
-      clone.style.position = 'absolute';
-      clone.style.left = '0';
-      clone.style.top = '0';
-      clone.style.background = 'transparent';
-      
-      // Apply a wrapper group with the transform to preserve overlay positioning
       const svgNS = 'http://www.w3.org/2000/svg';
-      const wrapper = document.createElementNS(svgNS, 'svg');
-      wrapper.setAttribute('width', String(width));
-      wrapper.setAttribute('height', String(height));
-      wrapper.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      wrapper.setAttribute('preserveAspectRatio', 'none');
-      wrapper.setAttribute('xmlns', svgNS);
-      wrapper.style.position = 'absolute';
-      wrapper.style.left = '0';
-      wrapper.style.top = '0';
-      wrapper.style.background = 'transparent';
-      
-      const group = document.createElementNS(svgNS, 'g');
-      if (combinedTransform) {
-        group.setAttribute('transform', combinedTransform);
+      clone.setAttribute('xmlns', svgNS);
+      clone.setAttribute('width', String(Math.round(drawW)));
+      clone.setAttribute('height', String(Math.round(drawH)));
+      if (!clone.getAttribute('viewBox')) {
+        clone.setAttribute('viewBox', `0 0 ${svgRect.width} ${svgRect.height}`);
       }
-      
-      // Move all children from clone to group
-      while (clone.firstChild) {
-        group.appendChild(clone.firstChild);
-      }
-      wrapper.appendChild(group);
-      
-      const serialized = new XMLSerializer().serializeToString(wrapper);
+      clone.style.transform = '';
+      clone.style.position = '';
+      clone.style.left = '';
+      clone.style.top = '';
+
+      const serialized = new XMLSerializer().serializeToString(clone);
       const image = new Image();
       image.onload = () => {
-        const overlayCanvas = document.createElement('canvas');
-        overlayCanvas.width = mapCanvas.width;
-        overlayCanvas.height = mapCanvas.height;
-        const ctx = overlayCanvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(image, 0, 0, overlayCanvas.width, overlayCanvas.height);
-          const mapCtx = mapCanvas.getContext('2d');
-          if (mapCtx) mapCtx.drawImage(overlayCanvas, 0, 0);
+        const mapCtx = mapCanvas.getContext('2d');
+        if (mapCtx) {
+          mapCtx.drawImage(image, drawX, drawY, drawW, drawH);
           mapCanvas._exportIncludesOverlay = true;
         }
         finalize(null, mapCanvas);
