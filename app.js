@@ -1896,6 +1896,7 @@ const MAP_OVERLAP_PX = 80;
 const MAP_SIDE_VISIBLE_INSET_PX = MAP_OVERLAP_PX;
 const DISCLAIMER_LEFT_VISIBLE_INSET_PX = 50;
 const NORTH_ARROW_MARGIN_PX = 50;
+const NORTH_ARROW_EXPORT_RIGHT_OFFSET_PX = 12;
 const HOME_VERTICAL_PADDING_PX = 10;
 const EDGE_HOME_VERTICAL_PADDING_EXTRA_PX = 8;
 const IMPORT_EXTENT_MAX_ZOOM = 5;
@@ -5640,7 +5641,7 @@ window.addEventListener('load', resetInitialScrollPositions);
 
     return {
       north: {
-        x: northPos.x,
+        x: Math.min(exportMapW - northW, northPos.x + NORTH_ARROW_EXPORT_RIGHT_OFFSET_PX),
         y: northPos.y,
         width: northW,
         height: northH,
@@ -7204,7 +7205,7 @@ function exportSVG() {
               x: Math.max(0, mapFit.width - naW - NORTH_ARROW_MARGIN_PX),
               y: Math.min(NORTH_ARROW_MARGIN_PX, Math.max(0, mapFit.height - naH))
             };
-        const naX = mapFit.x + naPos.x;
+        const naX = mapFit.x + Math.min(mapFit.width - naW, naPos.x + NORTH_ARROW_EXPORT_RIGHT_OFFSET_PX);
         const naY = titleHeightPx + mapFit.y + naPos.y;
 
         const naBg = document.createElementNS(svgNS, "rect");
