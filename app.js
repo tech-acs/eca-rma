@@ -1,9 +1,5 @@
 // --- Globals & Utilities ---
-<<<<<<< HEAD
-const MAX_SIZE = 100 * 1024 * 1024; // 100 MB local file limit
-=======
 const MAX_SIZE = 500 * 1024 * 1024; // 500 MB local file limit
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 const MAX_FEATURES = 1000000;// adjust to device expectations
 const MAX_VERTICES = 10000000; // total coordinate points across all features
 const MAX_CSV_COLUMNS = 500;
@@ -14,11 +10,7 @@ const REMOTE_IMPORT_TIMEOUT_MS = 300000; // 300s timeout for URL imports
 const SCALE_BAR_OFFSET_X_PX = 43;
 const SCALE_BAR_OFFSET_Y_PX = 7;
 const MAX_ZIP_ENTRIES = 50;
-<<<<<<< HEAD
-const MAX_ZIP_UNCOMPRESSED_BYTES = 200 * 1024 * 1024; // 200 MB expanded cap
-=======
 const MAX_ZIP_UNCOMPRESSED_BYTES = MAX_SIZE; // expanded ZIP cap matches local file limit
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 const MAX_ZIP_EXPANSION_RATIO = 100; // expanded/compressed ratio
 const ALLOWED_SHAPEFILE_ZIP_EXTENSIONS = new Set([
   ".shp",
@@ -52,8 +44,6 @@ const EXPORT_CAPTURE_MIN_HEIGHT_PX = 480;
 const EXPORT_CAPTURE_MAX_HEIGHT_PX = 4096;
 const OVERLAY_POLYGON_FILL_OPACITY = 0.35;
 const OVERLAY_POINT_FILL_OPACITY = 0.55;
-<<<<<<< HEAD
-=======
 
 // Renders a legend swatch at the same opacity as the on-map fill so it matches what's drawn over the basemap.
 function hexToRgbaAlpha(hex, alpha) {
@@ -65,7 +55,6 @@ function hexToRgbaAlpha(hex, alpha) {
   const b = num & 255;
   return `rgba(${r},${g},${b},${alpha})`;
 }
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 const EXPORT_CAPTURE_PRESETS = {
   "a4-balanced": {
     label: "A4 Balanced (fast)",
@@ -244,11 +233,6 @@ function secureEditablePlainText(targetEl, fallback, onCommit) {
   targetEl.dataset.maxTextLength = String(MAX_EDITABLE_TEXT_LENGTH);
 
   const normalize = () => {
-<<<<<<< HEAD
-    const next = sanitizePlainText(targetEl.textContent, fallback).slice(0, MAX_EDITABLE_TEXT_LENGTH);
-    if (targetEl.textContent !== next || targetEl.querySelector('*')) {
-      targetEl.textContent = next;
-=======
     const editing = document.activeElement === targetEl;
     const normalizeEditingText = (text) =>
       text.replace(/[\r\n\t]+/g, " ").slice(0, MAX_EDITABLE_TEXT_LENGTH);
@@ -278,7 +262,6 @@ function secureEditablePlainText(targetEl, fallback, onCommit) {
           node, Math.min(focusOffset, next.length)
         );
       }
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
     }
     return next;
   };
@@ -1029,18 +1012,10 @@ function isLikelyCsvPayload(text) {
   if (lines.length < 2) return false;
   const header = String(lines[0] || "").toLowerCase();
   const hasDelimiter = /,|;|\t/.test(header);
-<<<<<<< HEAD
-  const hasLatField = /(latitude|lat)\b/.test(header);
-  const hasLonField = /(longitude|lon|lng|long)\b/.test(header);
-  const headerCells = header.split(/[,;\t]/).map(value => value.trim());
-  const hasIso3Field = !!getCsvIsoKey(headerCells);
-  return hasDelimiter && ((hasLatField && hasLonField) || hasIso3Field);
-=======
   const headerCells = header.split(/[,;\t]/).map(value => value.trim());
   const { latKeys, lonKeys } = getCsvCoordinateKeys(headerCells);
   const hasIso3Field = !!getCsvIsoKey(headerCells);
   return hasDelimiter && ((latKeys.length && lonKeys.length) || hasIso3Field);
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 }
 
 function assertCsvPayloadLooksSafe(csvText, sourceLabel = "CSV") {
@@ -1081,19 +1056,12 @@ function assertCsvPayloadLooksSafe(csvText, sourceLabel = "CSV") {
     throw new Error(`${sourceLabel} has too many columns (${headerCells.length}; max ${MAX_CSV_COLUMNS}).`);
   }
 
-<<<<<<< HEAD
-  const hasLatField = headerCells.some(v => /(latitude|lat)\b/i.test(v));
-  const hasLonField = headerCells.some(v => /(longitude|lon|lng|long)\b/i.test(v));
-  const hasIso3Field = !!getCsvIsoKey(headerCells);
-  if (!((hasLatField && hasLonField) || hasIso3Field)) {
-=======
   const { latKeys, lonKeys } = getCsvCoordinateKeys(headerCells);
   const hasIso3Field = !!getCsvIsoKey(headerCells);
   if (latKeys.length > 1 || lonKeys.length > 1) {
     throw new Error(`${sourceLabel} has ambiguous latitude or longitude columns. Keep one of each.`);
   }
   if (!((latKeys.length && lonKeys.length) || hasIso3Field)) {
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
     throw new Error(`${sourceLabel} must have latitude/longitude columns or an ISO3 code column.`);
   }
 }
@@ -1617,10 +1585,7 @@ async function loadWorldBoundaryIndex() {
         iso2: sanitizePlainText(metadata.iso2 || f?.properties?.ISO2CD || ""),
         iso3: sanitizePlainText(metadata.iso3 || boundaryIso3),
         m49: sanitizePlainText(metadata.m49 || ""),
-<<<<<<< HEAD
-=======
         aliases: [country, metadata.country, metadata.officialName, ...(metadata.aliases || [])].filter(Boolean),
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
         bbox: bboxFromCoordinates(f?.geometry?.coordinates),
         geometry: f?.geometry || null
       };
@@ -1691,13 +1656,6 @@ async function ensureSpatialCountryContinentFields(data) {
       hit = candidates.find(c => pointInGeometry([x, y], c.geometry));
       if (hit) break;
     }
-<<<<<<< HEAD
-    if (!hit) return;
-
-    f.properties.__rma_country = hit.country;
-    if (hit.continent) f.properties.__rma_continent_spatial = hit.continent;
-    tagged++;
-=======
     if (!hit) {
       const sourceCountry = Object.keys(f.properties)
         .filter(key => countryKeys.has(normKey(key)))
@@ -1718,7 +1676,6 @@ async function ensureSpatialCountryContinentFields(data) {
       }
     }
     if (f.properties.__rma_country || f.properties.__rma_continent_spatial) tagged++;
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
   });
 
   return tagged > 0;
@@ -1938,8 +1895,7 @@ const SIDEBAR_WIDTH_PX = 250;
 const MAP_OVERLAP_PX = 80;
 const MAP_SIDE_VISIBLE_INSET_PX = MAP_OVERLAP_PX;
 const DISCLAIMER_LEFT_VISIBLE_INSET_PX = 50;
-const NORTH_ARROW_MARGIN_PX = 90;
-const NORTH_ARROW_EXPORT_RIGHT_OFFSET_PX = 12;
+const NORTH_ARROW_MARGIN_PX = 50;
 const HOME_VERTICAL_PADDING_PX = 10;
 const EDGE_HOME_VERTICAL_PADDING_EXTRA_PX = 8;
 const IMPORT_EXTENT_MAX_ZOOM = 5;
@@ -3061,14 +3017,10 @@ function updateLegend(layerName, vals, cols, isNumeric, geojson) {
   header.spellcheck = false;
   header.textContent = overlayData[layerName]?.legendTitle || defaultLegendTitle;
   secureEditablePlainText(header, defaultLegendTitle, (next) => {
-<<<<<<< HEAD
-    if (overlayData[layerName]) overlayData[layerName].legendTitle = next;
-=======
     if (overlayData[layerName]) {
       overlayData[layerName].legendTitle = next;
       overlayData[layerName].legendTitleDefault = "";
     }
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
   });
   block.appendChild(header);
 
@@ -3349,8 +3301,6 @@ function getCsvIsoKey(keys) {
   }) || null;
 }
 
-<<<<<<< HEAD
-=======
 function getCsvCoordinateKeys(keys) {
   const latNames = new Set(["lat", "latitude"]);
   const lonNames = new Set(["lon", "lng", "long", "longitude"]);
@@ -3360,7 +3310,6 @@ function getCsvCoordinateKeys(keys) {
   };
 }
 
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 function getIsoCodeFamily(key) {
   const normalized = normKey(key);
   if (/m49/.test(normalized)) return "m49";
@@ -3378,8 +3327,6 @@ function normalizeCsvCountryCode(value, family) {
   return code;
 }
 
-<<<<<<< HEAD
-=======
 function getPropertyByNormalizedKey(properties, key) {
   if (!properties || typeof properties !== "object") return "";
   const target = normKey(key);
@@ -3387,7 +3334,6 @@ function getPropertyByNormalizedKey(properties, key) {
   return actualKey ? properties[actualKey] : "";
 }
 
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 function isUnsafeCsvPropertyKey(key) {
   const normalized = String(key || "").trim().toLowerCase();
   return normalized === "__proto__" || normalized === "prototype" || normalized === "constructor";
@@ -3422,13 +3368,6 @@ function chooseCsvThematicKey(rows, keys, isoKey) {
 
 async function buildCountryPolygonsFromCsv(csvGeojson, csvInfo) {
   if (!csvGeojson || !csvInfo) return null;
-<<<<<<< HEAD
-  const referenceRows = await loadCountryReferenceRows();
-  const requestedIso3 = Array.from(new Set(csvGeojson.features
-    .map(feature => normalizeIsoJoinValue(feature?.properties?.[csvInfo.isoKey]))
-    .filter(value => /^[A-Z]{3}$/.test(value))));
-  if (!requestedIso3.length) return null;
-=======
   const requestedIso3 = Array.from(new Set(csvGeojson.features
     .map(feature => normalizeIsoJoinValue(feature?.properties?.[csvInfo.isoKey]))
     .filter(value => /^[A-Z]{3}$/.test(value))));
@@ -3437,7 +3376,6 @@ async function buildCountryPolygonsFromCsv(csvGeojson, csvInfo) {
     return { type: "FeatureCollection", features: [], __rmaCsvImport: { unmatchedIsoValues: Array.from(unmatchedValues) } };
   }
   const referenceRows = await loadCountryReferenceRows();
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
   const where = `ISO3CD IN (${requestedIso3.map(value => `'${value}'`).join(",")})`;
   const query = new URL(UN_COUNTRY_BOUNDARY_QUERY_URL);
   query.searchParams.set("where", where);
@@ -3446,14 +3384,6 @@ async function buildCountryPolygonsFromCsv(csvGeojson, csvInfo) {
   query.searchParams.set("outSR", "4326");
   query.searchParams.set("f", "geojson");
   const boundaryPayload = await fetchJsonWithLimits(query.href, "UN country boundaries");
-<<<<<<< HEAD
-  const boundaryFeatures = Array.isArray(boundaryPayload?.features) ? boundaryPayload.features : [];
-  const boundaries = boundaryFeatures.map(feature => ({
-    country: sanitizePlainText(feature?.properties?.ROMNAM || feature?.properties?.ISO3CD || ""),
-    iso3: normalizeIsoJoinValue(feature?.properties?.ISO3CD || ""),
-    geometry: feature?.geometry || null
-  })).filter(boundary => boundary.iso3 && boundary.geometry);
-=======
   if (!Array.isArray(boundaryPayload?.features)) {
     const detail = sanitizePlainText(boundaryPayload?.error?.message || "");
     throw new Error(`UN country boundaries response is invalid.${detail ? ` ${detail}` : ""}`);
@@ -3468,7 +3398,6 @@ async function buildCountryPolygonsFromCsv(csvGeojson, csvInfo) {
       geometry: feature?.geometry || null
     };
   }).filter(boundary => boundary.iso3 && boundary.geometry);
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
   const codeToCountry = new Map();
   (Array.isArray(referenceRows) ? referenceRows : []).forEach(row => {
     const code = normalizeIsoJoinValue(row?.iso3 || "");
@@ -3481,36 +3410,23 @@ async function buildCountryPolygonsFromCsv(csvGeojson, csvInfo) {
     if (code) valuesByCode.set(code, properties);
   });
 
-<<<<<<< HEAD
-  const features = boundaries.map(boundary => {
-    const boundaryCode = normalizeCsvCountryCode(boundary?.iso3 || "", "iso3");
-    const boundaryCountry = normalizeCountryName(boundary?.country || "");
-    let csvProperties = boundaryCode ? valuesByCode.get(boundaryCode) : null;
-=======
   const matchedCodes = new Set();
   const features = boundaries.map(boundary => {
     const boundaryCode = normalizeCsvCountryCode(boundary?.iso3 || "", "iso3");
     const boundaryCountry = normalizeCountryName(boundary?.country || "");
     let matchedCode = boundaryCode;
     let csvProperties = matchedCode ? valuesByCode.get(matchedCode) : null;
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
     if (!csvProperties && boundaryCountry) {
       for (const [code, country] of codeToCountry) {
         if (country === boundaryCountry && valuesByCode.has(code)) {
           csvProperties = valuesByCode.get(code);
-<<<<<<< HEAD
-=======
           matchedCode = code;
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
           break;
         }
       }
     }
     if (!csvProperties) return null;
-<<<<<<< HEAD
-=======
     matchedCodes.add(matchedCode);
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
     const properties = Object.create(null);
     properties.country = boundary.country;
     properties.iso2 = boundary.iso2;
@@ -3526,22 +3442,15 @@ async function buildCountryPolygonsFromCsv(csvGeojson, csvInfo) {
     };
   }).filter(Boolean);
 
-<<<<<<< HEAD
-  if (!features.length) return null;
-=======
   requestedIso3.forEach(code => {
     if (!matchedCodes.has(code)) unmatchedValues.add(code);
   });
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
   return {
     type: "FeatureCollection",
     features,
     __rmaCsvImport: {
-<<<<<<< HEAD
-=======
       unmatchedRowCount: (csvInfo.unmatchedRowCount || 0) + (requestedIso3.length - matchedCodes.size),
       unmatchedIsoValues: Array.from(unmatchedValues).filter(Boolean),
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
       valueKeys: csvInfo.valueKeys,
       preferredAttribute: csvInfo.preferredAttribute || ""
     }
@@ -3611,42 +3520,6 @@ function parseCsvToGeojson(csvText, sourceLabel = "CSV") {
   }
   if (rows.length > MAX_FEATURES) {
     throw new Error(`${sourceLabel} has too many rows (${rows.length}).`);
-<<<<<<< HEAD
-  }
-
-  const keys = Object.keys(rows[0] || {});
-  if (!keys.length || keys.length > MAX_CSV_COLUMNS) {
-    throw new Error(`CSV must contain between 1 and ${MAX_CSV_COLUMNS} columns.`);
-  }
-  keys.forEach(key => {
-    if (isUnsafeCsvPropertyKey(key)) {
-      throw new Error(`CSV contains a blocked column name: ${String(key)}`);
-    }
-  });
-  const latKey = keys.find(k => /lat/i.test(String(k)));
-  const lonKey = keys.find(k => /lon|lng|long/i.test(String(k)));
-  const isoKey = getCsvIsoKey(keys);
-  const hasCoordinates = !!(latKey && lonKey);
-  if (!hasCoordinates && !isoKey) {
-    throw new Error("CSV must have latitude/longitude columns or an ISO3 code column.");
-  }
-  const isoFamily = isoKey ? getIsoCodeFamily(isoKey) : "";
-  const resolvedIsoFamily = isoKey ? "iso3" : "";
-  if (!hasCoordinates && isoKey) {
-    const invalidIso3 = rows.some(row => {
-      const value = normalizeIsoJoinValue(row?.[isoKey]);
-      return !/^[A-Z]{3}$/.test(value);
-    });
-    if (invalidIso3) {
-      throw new Error("CSV country values must be valid three-letter ISO3 codes.");
-    }
-  }
-
-  const features = rows.map((r, rowIdx) => {
-    if (!hasCoordinates && isoKey) {
-      const iso = sanitizePlainText(r?.[isoKey]);
-      if (!iso) return null;
-=======
   }
 
   const keys = Object.keys(rows[0] || {});
@@ -3698,7 +3571,6 @@ function parseCsvToGeojson(csvText, sourceLabel = "CSV") {
       if (typeof rawIso === "string" && rawIso.length > MAX_CSV_CELL_LENGTH) {
         throw new Error(`CSV cell in column "${String(isoKey)}" is too long.`);
       }
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
       return {
         type: "Feature",
         geometry: null,
@@ -3724,15 +3596,10 @@ function parseCsvToGeojson(csvText, sourceLabel = "CSV") {
     geojson.__rmaCsvImport = {
       isoKey,
       isoFamily: resolvedIsoFamily,
-<<<<<<< HEAD
-      valueKeys: keys.filter(key => key !== isoKey),
-      preferredAttribute: chooseCsvThematicKey(rows, keys, isoKey)
-=======
       unmatchedIsoValues: Array.from(unmatchedIsoValues).filter(Boolean),
       valueKeys: keys.filter(key => key !== isoKey),
       preferredAttribute: chooseCsvThematicKey(validIsoRows, keys, isoKey),
       unmatchedRowCount: Math.max(0, rows.length - validIsoRows.length)
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
     };
   }
   return geojson;
@@ -3836,18 +3703,6 @@ async function importFile(file) {
       if (Number(finalMeta.unmatchedRowCount || 0) > 0) showUnmatchedCodesModal(unmatchedValues, geojson.features.length);
       else showPopup("Mapped valid ISO3 rows successfully.", "success");
     }
-<<<<<<< HEAD
-
-    if (ext === ".csv" && geojson.__rmaCsvImport) {
-      const countryGeojson = await buildCountryPolygonsFromCsv(geojson, geojson.__rmaCsvImport);
-      if (!countryGeojson) {
-        throw new Error("No CSV ISO codes matched the global country reference.");
-      }
-      geojson = countryGeojson;
-    }
-
-=======
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
     const safeName = await addImportedLayer(geojson, file.name, "Imported file");
     if (fileNameEl) fileNameEl.textContent = safeName;
     if (ext !== ".csv") showPopup(`File "${safeName}" uploaded successfully`, "success");
@@ -3865,26 +3720,6 @@ async function importUrl(rawUrl) {
     const fetched = await fetchWithLimits(parsed.href, true);
     const finalParsed = assertFinalImportUrlAllowed(fetched.finalUrl);
     const ext = resolveRemoteImportExtension(requestedExt, finalParsed?.pathname || fetched.finalUrl || "", fetched.contentType);
-<<<<<<< HEAD
-    if (!ext) {
-      throw new Error("Could not determine URL import type. Use a .csv/.geojson URL or a correct JSON/CSV content type.");
-    }
-    const hasAllowedContentType = isAllowedRemoteContentType(ext, fetched.contentType);
-    const csvPayloadFallbackAllowed = ext === ".csv" && isLikelyCsvPayload(fetched.text || "");
-    if (!hasAllowedContentType && !csvPayloadFallbackAllowed) {
-      throw new Error(`Remote content type is not allowed for ${ext} import.`);
-    }
-    const fallbackName = parsed.pathname.split("/").pop() || ("Layer_" + Date.now());
-    let geojson = parseImportedData(ext, fetched.text || "", fetched.contentType || "");
-    if (ext === ".csv" && geojson.__rmaCsvImport) {
-      const countryGeojson = await buildCountryPolygonsFromCsv(geojson, geojson.__rmaCsvImport);
-      if (!countryGeojson) {
-        throw new Error("No CSV ISO codes matched the global country reference.");
-      }
-      geojson = countryGeojson;
-    }
-
-=======
     if (!ext) throw new Error("Could not determine URL import type. Use a .csv/.geojson URL or a correct JSON/CSV content type.");
     if (!isAllowedRemoteContentType(ext, fetched.contentType) && !(ext === ".csv" && isLikelyCsvPayload(fetched.text || ""))) throw new Error(`Remote content type is not allowed for ${ext} import.`);
     const fallbackName = parsed.pathname.split("/").pop() || ("Layer_" + Date.now());
@@ -3898,7 +3733,6 @@ async function importUrl(rawUrl) {
       if (Number(finalMeta.unmatchedRowCount || 0) > 0) showUnmatchedCodesModal(unmatchedValues, geojson.features.length);
       else showPopup("Mapped valid ISO3 rows successfully.", "success");
     }
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
     const safeName = await addImportedLayer(geojson, fallbackName, "Imported URL data");
     if (urlInput) urlInput.value = "";
     if (fileNameEl) fileNameEl.textContent = safeName;
@@ -4205,11 +4039,8 @@ async function setActiveLayer(name) {
   geojsonData = obj.geojson;
   layerGroup  = obj.layerGroup;
   currentAttribute = obj.preferredAttribute || null;
-<<<<<<< HEAD
-=======
   numericUserColors = obj.isNumeric && Array.isArray(obj.cols) ? obj.cols.slice() : null;
   categoricalUserColors = !obj.isNumeric && Array.isArray(obj.cols) ? obj.cols.slice() : null;
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 
   try {
     if (geojsonData && geojsonData.type === "FeatureCollection") {
@@ -5281,15 +5112,11 @@ window.addEventListener('load', resetInitialScrollPositions);
 
     function alignMapCanvasForEdgeDisplayedState(mapCanvas, mapEl) {
     if (!mapCanvas || !mapEl || !isEdgeBrowser()) return mapCanvas;
-    // Edge can need both tile-level transform and a small map-pane translation.
-    // Keep scale correction but avoid double-applying tile translation offsets.
-    const tileAligned = alignMapCanvasToDisplayedTileTransform(mapCanvas, mapEl, { allowTranslation: false });
-    const paneAligned = alignMapCanvasForEdge(tileAligned, mapEl);
-    logEdgeExportDebug("alignMapCanvasForEdgeDisplayedState", {
-      tileAlignedChanged: tileAligned !== mapCanvas,
-      paneAlignedChanged: paneAligned !== tileAligned
-    });
-    return paneAligned;
+    return alignMapCanvasToDisplayedTileTransform(
+      alignMapCanvasForFractionalTileZoom(mapCanvas),
+      mapEl,
+      { allowTranslation: false }
+    );
     }
 
     function getExportCorrectionDebug(mapCanvas, mapEl) {
@@ -5533,11 +5360,7 @@ window.addEventListener('load', resetInitialScrollPositions);
       ctx.font = font;
       lines = wrapCanvasText(ctx, content, maxWidth);
     } else {
-<<<<<<< HEAD
-      const approxChars = Math.max(8, Math.floor(maxWidth / Math.max(5, Math.round(fontSize * 0.55))));
-=======
       const approxChars = Math.max(8, Math.floor((maxWidth * 0.99) / Math.max(5, Math.round(fontSize * 0.55))));
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
       lines = [];
       let line = '';
       content.split(/\s+/).filter(Boolean).forEach((word) => {
@@ -5716,43 +5539,6 @@ window.addEventListener('load', resetInitialScrollPositions);
 
     const northW = Math.max(34, Math.min(56, Math.round(exportMapW * 0.05)));
     const northH = Math.max(44, Math.min(72, Math.round(northW * 1.35)));
-<<<<<<< HEAD
-    const northPos = {
-      x: Math.max(12, exportMapW - northW - 24),
-      y: 24
-    };
-
-    const scaleFontSize = Math.max(9, Math.min(13, Math.round(exportMapW * 0.008)));
-    const scalePaddingX = Math.max(6, Math.round(scaleFontSize * 0.7));
-    const scalePaddingY = Math.max(4, Math.round(scaleFontSize * 0.4));
-    const scaleFont = `${scaleFontSize}px Segoe UI, sans-serif`;
-    const scaleMeasuredW = measureExportTextWidth(scaleText || 'Scale: --', scaleFont);
-    const scaleW = Math.max(90, Math.min(Math.round(exportMapW * 0.28), scaleMeasuredW + (scalePaddingX * 2)));
-    const scaleH = Math.max(20, Math.round(scaleFontSize + (scalePaddingY * 2) + 2));
-    const scalePos = {
-      x: Math.max(0, Math.round((exportMapW - scaleW) / 2) + SCALE_BAR_OFFSET_X_PX),
-      y: Math.max(0, exportMapH - SCALE_BAR_OFFSET_Y_PX - scaleH)
-    };
-
-    let disclaimer = null;
-    if (disclaimerText) {
-      const discFontSize = Math.max(10, Math.min(14, Math.round(exportMapW * 0.0085)));
-      const discPadding = Math.max(6, Math.round(discFontSize * 0.55));
-      const discMaxWidth = Math.max(160, Math.min(Math.round(exportMapW * 0.42), Math.round(exportMapW * 0.52)));
-      const discLayout = buildWrappedExportTextLayout(disclaimerText, {
-        fontSize: discFontSize,
-        fontStyle: 'italic',
-        fontFamily: 'Segoe UI, sans-serif',
-        maxWidth: Math.max(120, discMaxWidth - (discPadding * 2)),
-        padding: discPadding,
-        lineHeight: Math.round(discFontSize * 1.25),
-        maxLines: 5
-      });
-      const discPos = {
-        x: Math.max(0, 12 + DISCLAIMER_LEFT_VISIBLE_INSET_PX),
-        y: Math.max(0, exportMapH - 30 - discLayout.height)
-      };
-=======
     const northArrowPosition = getElementExportNormalizedPosition(
       northArrowEl,
       mapEl,
@@ -5833,17 +5619,12 @@ window.addEventListener('load', resetInitialScrollPositions);
         exportMapW,
         exportMapH
       );
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
       disclaimer = {
         text: disclaimerText,
         lines: discLayout.lines,
         x: discPos.x,
         y: discPos.y,
-<<<<<<< HEAD
-        width: discLayout.width,
-=======
         width: discLayout.width + 2,
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
         height: discLayout.height,
         padding: discLayout.padding,
         fontSize: discLayout.fontSize,
@@ -5855,11 +5636,7 @@ window.addEventListener('load', resetInitialScrollPositions);
 
     return {
       north: {
-<<<<<<< HEAD
         x: northPos.x,
-=======
-        x: Math.min(exportMapW - northW, northPos.x + NORTH_ARROW_EXPORT_RIGHT_OFFSET_PX),
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
         y: northPos.y,
         width: northW,
         height: northH,
@@ -5868,11 +5645,7 @@ window.addEventListener('load', resetInitialScrollPositions);
         triangleH: Math.max(10, Math.round(northH * 0.24))
       },
       scale: {
-<<<<<<< HEAD
-        text: scaleText || 'Scale: --',
-=======
         text: scaleText || 'Scale 1: --',
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
         x: scalePos.x,
         y: scalePos.y,
         width: scaleW,
@@ -6041,10 +5814,7 @@ window.addEventListener('load', resetInitialScrollPositions);
     if (layout.disclaimer && layout.disclaimer.lines.length) {
       const discX = mapOffsetX + layout.disclaimer.x;
       const discY = mapOffsetY + layout.disclaimer.y;
-<<<<<<< HEAD
-=======
       
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
       const discBg = document.createElementNS(svgNS, 'rect');
       discBg.setAttribute('x', String(discX));
       discBg.setAttribute('y', String(discY));
@@ -6282,43 +6052,22 @@ window.addEventListener('load', resetInitialScrollPositions);
       }
 
       const overlaySvg = mapEl.querySelector('.leaflet-overlay-pane svg');
-<<<<<<< HEAD
       if (!overlaySvg) {
-=======
-      const overlayPane = mapEl.querySelector('.leaflet-overlay-pane');
-      if (!overlaySvg || !overlayPane) {
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
         finalize(null, mapCanvas);
         return;
       }
 
-<<<<<<< HEAD
+      const overlayBaseCanvas = isEdgeBrowser()
+        ? alignMapCanvasForEdgeDisplayedState(mapCanvas, mapEl)
+        : alignMapCanvasToDisplayedTileTransform(
+            alignMapCanvasForFractionalTileZoom(alignMapCanvasForEdge(mapCanvas, mapEl)),
+            mapEl,
+            { allowTranslation: false }
+          );
+
+      // The Leaflet SVG is larger than the map (renderer padding) and offset by pane
+      // transforms, so keep its own viewBox and place it at its on-screen position.
       const clone = overlaySvg.cloneNode(true);
-      const width = Math.max(1, mapCanvas.width);
-      const height = Math.max(1, mapCanvas.height);
-      clone.setAttribute('width', String(width));
-      clone.setAttribute('height', String(height));
-      clone.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      clone.setAttribute('preserveAspectRatio', 'none');
-      clone.style.transform = 'none';
-      clone.style.position = 'absolute';
-      clone.style.left = '0';
-      clone.style.top = '0';
-      clone.style.background = 'transparent';
-      const serialized = new XMLSerializer().serializeToString(clone);
-      const image = new Image();
-      image.onload = () => {
-        const overlayCanvas = document.createElement('canvas');
-        overlayCanvas.width = mapCanvas.width;
-        overlayCanvas.height = mapCanvas.height;
-        const ctx = overlayCanvas.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(image, 0, 0, overlayCanvas.width, overlayCanvas.height);
-          const mapCtx = mapCanvas.getContext('2d');
-          if (mapCtx) mapCtx.drawImage(overlayCanvas, 0, 0);
-=======
-      // Leaflet's SVG renderer is padded and offset inside the pane, so position it
-      // using its real on-screen rect relative to the map container.
       const mapRect = mapEl.getBoundingClientRect();
       const svgRect = overlaySvg.getBoundingClientRect();
       const scaleX = mapRect.width > 0 ? mapCanvas.width / mapRect.width : 1;
@@ -6327,30 +6076,27 @@ window.addEventListener('load', resetInitialScrollPositions);
       const drawY = (svgRect.top - mapRect.top) * scaleY;
       const drawW = Math.max(1, svgRect.width * scaleX);
       const drawH = Math.max(1, svgRect.height * scaleY);
-
-      const clone = overlaySvg.cloneNode(true);
-      const svgNS = 'http://www.w3.org/2000/svg';
-      clone.setAttribute('xmlns', svgNS);
       clone.setAttribute('width', String(Math.round(drawW)));
       clone.setAttribute('height', String(Math.round(drawH)));
       if (!clone.getAttribute('viewBox')) {
         clone.setAttribute('viewBox', `0 0 ${svgRect.width} ${svgRect.height}`);
       }
-      clone.style.transform = '';
-      clone.style.position = '';
-      clone.style.left = '';
-      clone.style.top = '';
-
+      clone.style.transform = 'none';
+      clone.style.position = 'absolute';
+      clone.style.left = '0';
+      clone.style.top = '0';
+      clone.style.background = 'transparent';
       const serialized = new XMLSerializer().serializeToString(clone);
       const image = new Image();
       image.onload = () => {
-        const mapCtx = mapCanvas.getContext('2d');
-        if (mapCtx) {
-          mapCtx.drawImage(image, drawX, drawY, drawW, drawH);
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
-          mapCanvas._exportIncludesOverlay = true;
+        const mapCtx = overlayBaseCanvas.getContext('2d');
+        if (!mapCtx) {
+          finalize(null, mapCanvas);
+          return;
         }
-        finalize(null, mapCanvas);
+        mapCtx.drawImage(image, drawX, drawY, drawW, drawH);
+        overlayBaseCanvas._exportIncludesOverlay = true;
+        finalize(null, overlayBaseCanvas);
       };
       image.onerror = () => finalize(null, mapCanvas);
       image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
@@ -6404,7 +6150,6 @@ window.addEventListener('load', resetInitialScrollPositions);
         const adjustedMapCanvas = mapCanvas._exportIncludesOverlay
           ? mapCanvas
           : isEdge
-          // Edge: combine tile transform with map-pane drift correction.
           ? alignMapCanvasForEdgeDisplayedState(mapCanvas, mapEl)
           : alignMapCanvasToDisplayedTileTransform(
               alignMapCanvasForFractionalTileZoom(alignMapCanvasForEdge(mapCanvas, mapEl)),
@@ -6412,7 +6157,7 @@ window.addEventListener('load', resetInitialScrollPositions);
               { allowTranslation: false }
             );
         logEdgeExportDebug("pipeline.mode", {
-          mode: isEdge ? "edge-tile-plus-pane" : "full"
+          mode: isEdge ? "edge-zoom-and-tile" : "full"
         });
         showExportCorrectionDebugMessage(debugInfo);
         mapCanvas = adjustedMapCanvas;
@@ -6737,7 +6482,7 @@ window.addEventListener('load', resetInitialScrollPositions);
               { allowTranslation: false }
             );
         logEdgeExportDebug("pipeline.mode", {
-          mode: isEdge ? "edge-direct-canvas-tile-plus-pane" : "direct-canvas"
+          mode: isEdge ? "edge-direct-canvas-zoom-and-tile" : "direct-canvas"
         });
         showExportCorrectionDebugMessage(debugInfo);
 
@@ -6831,15 +6576,11 @@ window.addEventListener('load', resetInitialScrollPositions);
         octx.fillText(titleText, Math.round(outW / 2), Math.round(titleH / 2));
 
         octx.drawImage(normalizedMapCanvas, 0, titleH);
-<<<<<<< HEAD
-        drawFixedExportOverlaysToCanvas(octx, 0, titleH, normalizedMapCanvas.width, normalizedMapCanvas.height);
-=======
 
         // Anchor overlays to the actual (possibly letterboxed) map content rect, not the full normalized slot.
 
 
         drawFixedExportOverlaysToCanvas(octx, mapFit.x, titleH + mapFit.y, mapFit.width, mapFit.height);
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 
         if (legendBlocks.length) {
           const legendWidth = legendBlocks.reduce((maxWidth, block) => {
@@ -7154,7 +6895,6 @@ function exportSVG() {
       const adjustedMapCanvas = mapCanvas._exportIncludesOverlay
         ? mapCanvas
         : isEdge
-        // Edge: combine tile transform with map-pane drift correction.
         ? alignMapCanvasForEdgeDisplayedState(mapCanvas, mapEl)
         : alignMapCanvasToDisplayedTileTransform(
             alignMapCanvasForFractionalTileZoom(alignMapCanvasForEdge(mapCanvas, mapEl)),
@@ -7162,7 +6902,7 @@ function exportSVG() {
             { allowTranslation: false }
           );
       logEdgeExportDebug("pipeline.mode", {
-        mode: isEdge ? "edge-tile-plus-pane" : "full"
+        mode: isEdge ? "edge-zoom-and-tile" : "full"
       });
       showExportCorrectionDebugMessage(debugInfo);
       const canvasPixelWidth  = adjustedMapCanvas.width;
@@ -7406,18 +7146,7 @@ function exportSVG() {
       const safeDisclaimer = safeText(disclaimerEl);
       if (safeDisclaimer) {
         const mapRect = mapEl ? mapEl.getBoundingClientRect() : null;
-<<<<<<< HEAD
-        const discX = alignedContentOffsetX + Math.round((Math.max(6, Math.round(8 * rawScaleX)) + rasterShiftX) * mapScaleX);
-        const desiredWidth = discRect ? Math.round(discRect.width * rawScaleX * 1.18) : Math.round(230 * uiScale);
-        let discWidth = Math.max(
-          Math.round(120 * uiScale),
-          Math.min(desiredWidth, Math.max(120, usedCanvasWidth - discX - marginPx))
-        );
-        const fontSizeDisc = Math.max(8, Math.round(10 * uiScale));
-        const lineHeightDisc = Math.round(fontSizeDisc * 1.25);
-=======
         const fontSizeDisc = Math.max(9, Math.round(11 * uiScale));
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
         const padding = Math.max(4, Math.round(5 * uiScale));
         const discX = mapFit.x + Math.max(marginPx, Math.round((Math.max(6, Math.round(8 * rawScaleX)) + rasterShiftX) * mapScaleX));
         const scaleRect = scaleBarEl?.getBoundingClientRect ? scaleBarEl.getBoundingClientRect() : null;
@@ -7469,13 +7198,6 @@ function exportSVG() {
         const mapRect = mapEl.getBoundingClientRect();
         const naW = Math.max(1, Math.round(naRect.width * rawScaleX * mapScaleX));
         const naH = Math.max(1, Math.round(naRect.height * rawScaleY * mapScaleY));
-<<<<<<< HEAD
-        const naX = Math.max(0, Math.round((((naRect.left - mapRect.left) * rawScaleX) - cropX - extraTrimX + rasterShiftX) * mapScaleX) + alignedContentOffsetX);
-        let naY = titleHeightPx + Math.max(0, Math.round((((naRect.top - mapRect.top) * rawScaleY) - cropY) * mapScaleY));
-        const naYMin = titleHeightPx + 2;
-        const naYMax = Math.max(naYMin, (titleHeightPx + usedCanvasHeight - naH - 2));
-        naY = Math.max(naYMin, Math.min(naYMax, naY));
-=======
         const userMoved = northArrowEl.dataset.userMoved === "1";
         const naPos = userMoved
           ? resolveExportPositionFromNorm(
@@ -7490,9 +7212,8 @@ function exportSVG() {
               x: Math.max(0, mapFit.width - naW - NORTH_ARROW_MARGIN_PX),
               y: Math.min(NORTH_ARROW_MARGIN_PX, Math.max(0, mapFit.height - naH))
             };
-        const naX = mapFit.x + Math.min(mapFit.width - naW, naPos.x + NORTH_ARROW_EXPORT_RIGHT_OFFSET_PX);
+        const naX = mapFit.x + naPos.x;
         const naY = titleHeightPx + mapFit.y + naPos.y;
->>>>>>> df09b6fa049667233a6362890c1ee72a1a46cbad
 
         const naBg = document.createElementNS(svgNS, "rect");
         naBg.setAttribute("x", String(naX));
@@ -7535,15 +7256,20 @@ function exportSVG() {
         const sbW = Math.max(1, Math.round(sbRect.width * rawScaleX * mapScaleX));
         const sbH = Math.max(1, Math.round(sbRect.height * rawScaleY * mapScaleY));
         let sbX = Math.max(0, Math.round((((sbRect.left - mapRect.left) * rawScaleX) - cropX - extraTrimX + rasterShiftX) * mapScaleX) + alignedContentOffsetX);
-        let sbY = titleHeightPx + Math.max(0, Math.round((((sbRect.top - mapRect.top) * rawScaleY) - cropY) * mapScaleY));
+        let sbY = titleHeightPx + mapFit.y + Math.max(0, Math.round((((sbRect.top - mapRect.top) * rawScaleY) - cropY) * mapScaleY));
         sbY -= Math.max(2, Math.round(4 * uiScale));
         const sbTextRaw = scaleBarEl.querySelector('.exact-scale-label')?.textContent || "Scale 1: --";
         const sbText = String(sbTextRaw).slice(0, MAX_TEXT_LENGTH);
         const sbXMin = alignedContentOffsetX;
         const sbXMax = Math.max(sbXMin, alignedContentOffsetX + usedCanvasWidth - sbW - 2);
         sbX = Math.max(sbXMin, Math.min(sbXMax, sbX));
-        const sbYMin = titleHeightPx + 2;
-        const sbYMax = Math.max(sbYMin, (titleHeightPx + usedCanvasHeight - sbH - 2));
+        // Keep the bar inside the fitted map image, preserving its on-screen distance from the map bottom.
+        const sbBottomGapPx = Math.max(
+          4,
+          Math.round((mapRect.bottom - sbRect.bottom) * rawScaleY * mapScaleY)
+        );
+        const sbYMin = titleHeightPx + mapFit.y + 2;
+        const sbYMax = Math.max(sbYMin, titleHeightPx + mapFit.y + mapFit.height - sbH - sbBottomGapPx);
         sbY = Math.max(sbYMin, Math.min(sbYMax, sbY));
 
         const sbBg = document.createElementNS(svgNS, "rect");
